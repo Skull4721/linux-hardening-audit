@@ -289,3 +289,7 @@ scans the machine running the tests and requires zero errors.
 - `--format sarif` for GitHub code scanning, and a Prometheus textfile output
   for fleet dashboards.
 - Run the audit over SSH against many hosts in parallel.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
