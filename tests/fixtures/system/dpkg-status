@@ -1,0 +1,14 @@
+Package: openssh-server
+Status: install ok installed
+Version: 1:9.6p1-3ubuntu13
+
+Package: telnetd
+Status: deinstall ok config-files
+Version: 0.17-44
+
+Package: vsftpd
+Status: install ok installed
+Version: 3.0.5-0ubuntu3
+
+Package: rsh-server
+Status: purge ok not-installed

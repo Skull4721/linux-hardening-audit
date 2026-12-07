@@ -1,0 +1,10 @@
+---
+# Apply the hardening role.
+#   Dry run first:  ansible-playbook playbooks/harden.yml --check --diff
+#   One area only:  ansible-playbook playbooks/harden.yml --tags ssh,sysctl
+- name: Harden Linux servers
+  hosts: all
+  become: true
+  gather_facts: true
+  roles:
+    - role: hardening

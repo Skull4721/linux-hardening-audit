@@ -1,0 +1,6 @@
+auditd.service              loaded active   running Security Auditing Service
+chrony.service              loaded active   running chrony, an NTP client/server
+cron.service                loaded active   running Regular background program processing daemon
+ufw.service                 loaded active   exited  Uncomplicated firewall
+vsftpd.service              loaded inactive dead    vsftpd FTP server
+telnet.socket               loaded active   listening Telnet Server Activation Socket

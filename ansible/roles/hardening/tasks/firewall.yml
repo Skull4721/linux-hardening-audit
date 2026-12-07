@@ -1,0 +1,32 @@
+---
+# Order matters on a remote host: allow SSH before turning the firewall on.
+- name: Install ufw
+  ansible.builtin.apt:
+    name: ufw
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+# In --check mode on a host without ufw, the module cannot run yet: skip it there.
+- name: Configure ufw
+  when: not ansible_check_mode or 'ufw' in ansible_facts.packages
+  block:
+    - name: Allow SSH before enabling the firewall
+      community.general.ufw:
+        rule: limit
+        port: "{{ hardening_firewall_ssh_port | string }}"
+        proto: tcp
+        comment: SSH (hardening role)
+
+    - name: Allow additional TCP ports
+      community.general.ufw:
+        rule: allow
+        port: "{{ item | string }}"
+        proto: tcp
+      loop: "{{ hardening_firewall_allowed_tcp_ports }}"
+
+    - name: Deny incoming traffic by default and enable ufw
+      community.general.ufw:
+        state: enabled
+        policy: deny
+        direction: incoming

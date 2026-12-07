@@ -1,0 +1,480 @@
+{
+  "tool": "linux-hardening-audit",
+  "version": "1.0.0",
+  "generated_at": "2026-12-06T04:58:53+00:00",
+  "host": {
+    "hostname": "vm",
+    "os_name": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.18.44-fc-v1252",
+    "running_as_root": true,
+    "container": "likely container (PID 1 is 'process_api', not an init system)",
+    "audit_root": "/"
+  },
+  "score": 61.8,
+  "grade": "D",
+  "counts": {
+    "pass": 13,
+    "fail": 13,
+    "not_applicable": 8,
+    "needs_root": 0,
+    "error": 0
+  },
+  "results": [
+    {
+      "id": "ACC-01",
+      "title": "root is the only account with UID 0",
+      "category": "Accounts",
+      "severity": "critical",
+      "cis_area": "CIS: System Maintenance > User and Group Settings",
+      "status": "pass",
+      "evidence": [
+        "Only root has UID 0 among 57 accounts."
+      ],
+      "remediation": "Give every non-root UID 0 account a unique UID (usermod -u) or remove it (userdel). Investigate how it was created: this is a common backdoor.",
+      "ansible_tag": null
+    },
+    {
+      "id": "ACC-02",
+      "title": "No account has an empty password",
+      "category": "Accounts",
+      "severity": "critical",
+      "cis_area": "CIS: System Maintenance > User and Group Settings",
+      "status": "pass",
+      "evidence": [
+        "No empty password fields in /etc/passwd or /etc/shadow."
+      ],
+      "remediation": "Lock each listed account with 'passwd -l <user>' or set a password. In /etc/passwd the second field should be 'x' (password kept in /etc/shadow).",
+      "ansible_tag": "accounts"
+    },
+    {
+      "id": "ACC-03",
+      "title": "Unused accounts are locked after 30 days of password inactivity",
+      "category": "Accounts",
+      "severity": "low",
+      "cis_area": "CIS: User Accounts and Environment",
+      "status": "fail",
+      "evidence": [
+        "useradd default INACTIVE=-1 (disabled or above 30)"
+      ],
+      "remediation": "Run 'useradd -D -f 30' for new accounts and 'chage --inactive 30 <user>' for each existing account with a password.",
+      "ansible_tag": "accounts"
+    },
+    {
+      "id": "ACC-04",
+      "title": "sudo always requires a password (no NOPASSWD)",
+      "category": "Accounts",
+      "severity": "medium",
+      "cis_area": "CIS: Access, Authentication and Authorization > sudo",
+      "status": "fail",
+      "evidence": [
+        "/etc/sudoers:58: claude ALL=(ALL) NOPASSWD: ALL"
+      ],
+      "remediation": "Remove NOPASSWD tags and '!authenticate' defaults with 'visudo' / 'visudo -f /etc/sudoers.d/<file>'. If automation needs passwordless sudo, limit it to specific commands and document the exception.",
+      "ansible_tag": null
+    },
+    {
+      "id": "FILE-01",
+      "title": "/etc/passwd permissions are 0644 or stricter",
+      "category": "File permissions",
+      "severity": "high",
+      "cis_area": "CIS: System Maintenance > System File Permissions",
+      "status": "pass",
+      "evidence": [
+        "/etc/passwd is 0644 root:root"
+      ],
+      "remediation": "chown root:root /etc/passwd && chmod 644 /etc/passwd",
+      "ansible_tag": "permissions"
+    },
+    {
+      "id": "FILE-02",
+      "title": "/etc/shadow permissions are 0640 or stricter",
+      "category": "File permissions",
+      "severity": "high",
+      "cis_area": "CIS: System Maintenance > System File Permissions",
+      "status": "pass",
+      "evidence": [
+        "/etc/shadow is 0640 root:shadow"
+      ],
+      "remediation": "chown root:shadow /etc/shadow && chmod 640 /etc/shadow (RHEL family: root:root 0000 is the distribution default).",
+      "ansible_tag": "permissions"
+    },
+    {
+      "id": "FILE-03",
+      "title": "/etc/group permissions are 0644 or stricter",
+      "category": "File permissions",
+      "severity": "medium",
+      "cis_area": "CIS: System Maintenance > System File Permissions",
+      "status": "pass",
+      "evidence": [
+        "/etc/group is 0644 root:root"
+      ],
+      "remediation": "chown root:root /etc/group && chmod 644 /etc/group",
+      "ansible_tag": "permissions"
+    },
+    {
+      "id": "FILE-04",
+      "title": "/etc/gshadow permissions are 0640 or stricter",
+      "category": "File permissions",
+      "severity": "medium",
+      "cis_area": "CIS: System Maintenance > System File Permissions",
+      "status": "pass",
+      "evidence": [
+        "/etc/gshadow is 0640 root:shadow"
+      ],
+      "remediation": "chown root:shadow /etc/gshadow && chmod 640 /etc/gshadow",
+      "ansible_tag": "permissions"
+    },
+    {
+      "id": "FILE-05",
+      "title": "No world-writable files in system directories",
+      "category": "File permissions",
+      "severity": "high",
+      "cis_area": "CIS: System Maintenance > System File Permissions",
+      "status": "pass",
+      "evidence": [
+        "Scanned 3697 entries."
+      ],
+      "remediation": "Remove the world-write bit with 'chmod o-w <path>'. For directories that must be shared, set the sticky bit ('chmod +t <dir>') instead.",
+      "ansible_tag": null
+    },
+    {
+      "id": "KRN-01",
+      "title": "IP forwarding is disabled",
+      "category": "Kernel / network",
+      "severity": "medium",
+      "cis_area": "CIS: Network Configuration > Network Parameters",
+      "status": "pass",
+      "evidence": [
+        "net.ipv4.ip_forward = 0",
+        "net.ipv6.conf.all.forwarding not present on this kernel"
+      ],
+      "remediation": "Add to /etc/sysctl.d/60-hardening.conf: net.ipv4.ip_forward = 0; net.ipv6.conf.all.forwarding = 0. Apply with 'sysctl --system'. Hosts that route traffic (Docker, Kubernetes, VPN gateways) need forwarding on: document that as an exception.",
+      "ansible_tag": "sysctl"
+    },
+    {
+      "id": "KRN-02",
+      "title": "ICMP redirects are not accepted",
+      "category": "Kernel / network",
+      "severity": "medium",
+      "cis_area": "CIS: Network Configuration > Network Parameters",
+      "status": "fail",
+      "evidence": [
+        "net.ipv4.conf.all.accept_redirects = 1 (expected 0)",
+        "net.ipv4.conf.default.accept_redirects = 1 (expected 0)",
+        "net.ipv4.conf.all.secure_redirects = 1 (expected 0)",
+        "net.ipv4.conf.default.secure_redirects = 1 (expected 0)",
+        "net.ipv6.conf.all.accept_redirects not present on this kernel",
+        "net.ipv6.conf.default.accept_redirects not present on this kernel"
+      ],
+      "remediation": "Add to /etc/sysctl.d/60-hardening.conf: net.ipv4.conf.all.accept_redirects = 0; net.ipv4.conf.default.accept_redirects = 0; net.ipv6.conf.all.accept_redirects = 0; net.ipv6.conf.default.accept_redirects = 0; net.ipv4.conf.all.secure_redirects = 0; net.ipv4.conf.default.secure_redirects = 0. Apply with 'sysctl --system'. Hosts that route traffic (Docker, Kubernetes, VPN gateways) need forwarding on: document that as an exception.",
+      "ansible_tag": "sysctl"
+    },
+    {
+      "id": "KRN-03",
+      "title": "ICMP redirects are not sent",
+      "category": "Kernel / network",
+      "severity": "low",
+      "cis_area": "CIS: Network Configuration > Network Parameters",
+      "status": "fail",
+      "evidence": [
+        "net.ipv4.conf.all.send_redirects = 1 (expected 0)",
+        "net.ipv4.conf.default.send_redirects = 1 (expected 0)"
+      ],
+      "remediation": "Add to /etc/sysctl.d/60-hardening.conf: net.ipv4.conf.all.send_redirects = 0; net.ipv4.conf.default.send_redirects = 0. Apply with 'sysctl --system'. Hosts that route traffic (Docker, Kubernetes, VPN gateways) need forwarding on: document that as an exception.",
+      "ansible_tag": "sysctl"
+    },
+    {
+      "id": "KRN-04",
+      "title": "Source-routed packets are not accepted",
+      "category": "Kernel / network",
+      "severity": "medium",
+      "cis_area": "CIS: Network Configuration > Network Parameters",
+      "status": "fail",
+      "evidence": [
+        "net.ipv4.conf.default.accept_source_route = 1 (expected 0)",
+        "net.ipv4.conf.all.accept_source_route = 0",
+        "net.ipv6.conf.all.accept_source_route not present on this kernel",
+        "net.ipv6.conf.default.accept_source_route not present on this kernel"
+      ],
+      "remediation": "Add to /etc/sysctl.d/60-hardening.conf: net.ipv4.conf.all.accept_source_route = 0; net.ipv4.conf.default.accept_source_route = 0; net.ipv6.conf.all.accept_source_route = 0; net.ipv6.conf.default.accept_source_route = 0. Apply with 'sysctl --system'. Hosts that route traffic (Docker, Kubernetes, VPN gateways) need forwarding on: document that as an exception.",
+      "ansible_tag": "sysctl"
+    },
+    {
+      "id": "KRN-05",
+      "title": "TCP SYN cookies are enabled",
+      "category": "Kernel / network",
+      "severity": "medium",
+      "cis_area": "CIS: Network Configuration > Network Parameters",
+      "status": "pass",
+      "evidence": [
+        "net.ipv4.tcp_syncookies = 1"
+      ],
+      "remediation": "Add to /etc/sysctl.d/60-hardening.conf: net.ipv4.tcp_syncookies = 1. Apply with 'sysctl --system'. Hosts that route traffic (Docker, Kubernetes, VPN gateways) need forwarding on: document that as an exception.",
+      "ansible_tag": "sysctl"
+    },
+    {
+      "id": "KRN-06",
+      "title": "Reverse path filtering is enabled",
+      "category": "Kernel / network",
+      "severity": "medium",
+      "cis_area": "CIS: Network Configuration > Network Parameters",
+      "status": "fail",
+      "evidence": [
+        "net.ipv4.conf.all.rp_filter = 0 (expected 1)",
+        "net.ipv4.conf.default.rp_filter = 0 (expected 1)"
+      ],
+      "remediation": "Add to /etc/sysctl.d/60-hardening.conf: net.ipv4.conf.all.rp_filter = 1; net.ipv4.conf.default.rp_filter = 1. Apply with 'sysctl --system'. Hosts that route traffic (Docker, Kubernetes, VPN gateways) need forwarding on: document that as an exception.",
+      "ansible_tag": "sysctl"
+    },
+    {
+      "id": "KRN-07",
+      "title": "Address space layout randomization (ASLR) is fully enabled",
+      "category": "Kernel / network",
+      "severity": "medium",
+      "cis_area": "CIS: Initial Setup > Additional Process Hardening",
+      "status": "pass",
+      "evidence": [
+        "kernel.randomize_va_space = 2"
+      ],
+      "remediation": "Add to /etc/sysctl.d/60-hardening.conf: kernel.randomize_va_space = 2. Apply with 'sysctl --system'. Hosts that route traffic (Docker, Kubernetes, VPN gateways) need forwarding on: document that as an exception.",
+      "ansible_tag": "sysctl"
+    },
+    {
+      "id": "KRN-08",
+      "title": "Core dumps are restricted",
+      "category": "Kernel / network",
+      "severity": "medium",
+      "cis_area": "CIS: Initial Setup > Additional Process Hardening",
+      "status": "fail",
+      "evidence": [
+        "no '* hard core 0' entry in limits.conf or limits.d",
+        "fs.suid_dumpable = 0"
+      ],
+      "remediation": "Add '* hard core 0' to /etc/security/limits.d/60-hardening.conf and set 'fs.suid_dumpable = 0' in /etc/sysctl.d/60-hardening.conf.",
+      "ansible_tag": "coredumps"
+    },
+    {
+      "id": "SSH-01",
+      "title": "SSH root login is disabled",
+      "category": "SSH",
+      "severity": "high",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "sshd_config not found: the OpenSSH server is not installed."
+      ],
+      "remediation": "Set 'PermitRootLogin no' in sshd_config (and in any Match block), then run 'sshd -t' and reload sshd. Log in as a named user and use sudo.",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "SSH-02",
+      "title": "SSH password authentication is disabled",
+      "category": "SSH",
+      "severity": "high",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "sshd_config not found: the OpenSSH server is not installed."
+      ],
+      "remediation": "Set 'PasswordAuthentication no' after confirming every admin has a working SSH key. Remove 'PasswordAuthentication yes' from Match blocks.",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "SSH-03",
+      "title": "SSH does not allow empty passwords",
+      "category": "SSH",
+      "severity": "critical",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "sshd_config not found: the OpenSSH server is not installed."
+      ],
+      "remediation": "Set 'PermitEmptyPasswords no' in sshd_config.",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "SSH-04",
+      "title": "SSH MaxAuthTries is 4 or less",
+      "category": "SSH",
+      "severity": "medium",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "sshd_config not found: the OpenSSH server is not installed."
+      ],
+      "remediation": "Set 'MaxAuthTries 4' (or lower) in sshd_config.",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "SSH-05",
+      "title": "SSH X11 forwarding is disabled",
+      "category": "SSH",
+      "severity": "low",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "sshd_config not found: the OpenSSH server is not installed."
+      ],
+      "remediation": "Set 'X11Forwarding no' in sshd_config unless a user needs remote GUI apps.",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "SSH-06",
+      "title": "SSH uses protocol 2 and no weak ciphers, MACs or key exchange",
+      "category": "SSH",
+      "severity": "medium",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "sshd_config not found: the OpenSSH server is not installed."
+      ],
+      "remediation": "Remove 'Protocol 1' and any CBC/arcfour/3DES ciphers, MD5/RIPEMD/96-bit/UMAC-64 MACs and SHA-1 Diffie-Hellman key exchange from sshd_config. Leaving Ciphers/MACs/KexAlgorithms unset uses the OpenSSH defaults.",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "SSH-07",
+      "title": "sshd_config is owned by root and not readable by others",
+      "category": "SSH",
+      "severity": "low",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "sshd_config not found: the OpenSSH server is not installed."
+      ],
+      "remediation": "chown root:root /etc/ssh/sshd_config && chmod 600 /etc/ssh/sshd_config",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "SSH-08",
+      "title": "SSH host private keys are protected",
+      "category": "SSH",
+      "severity": "high",
+      "cis_area": "CIS: Access, Authentication and Authorization > SSH Server Configuration",
+      "status": "not_applicable",
+      "evidence": [
+        "/etc/ssh does not exist."
+      ],
+      "remediation": "chown root:root /etc/ssh/ssh_host_*_key && chmod 600 /etc/ssh/ssh_host_*_key (RHEL family: root:ssh_keys 0640 is also acceptable).",
+      "ansible_tag": "ssh"
+    },
+    {
+      "id": "NET-01",
+      "title": "A host firewall is active",
+      "category": "Network",
+      "severity": "high",
+      "cis_area": "CIS: Network Configuration > Firewall Configuration",
+      "status": "fail",
+      "evidence": [
+        "nftables ruleset has no filtering input chain"
+      ],
+      "remediation": "Enable one firewall. Ubuntu/Debian: 'ufw allow OpenSSH && ufw default deny incoming && ufw enable'. RHEL family: 'systemctl enable --now firewalld'. Always allow SSH before enabling a firewall on a remote host.",
+      "ansible_tag": "firewall"
+    },
+    {
+      "id": "SYS-01",
+      "title": "Automatic security updates are configured",
+      "category": "System",
+      "severity": "high",
+      "cis_area": "CIS: Initial Setup > Software Updates",
+      "status": "fail",
+      "evidence": [
+        "unattended-upgrades package is not installed",
+        "APT::Periodic::Unattended-Upgrade is not set"
+      ],
+      "remediation": "Debian/Ubuntu: 'apt install unattended-upgrades' and set APT::Periodic::Unattended-Upgrade \"1\"; in /etc/apt/apt.conf.d/20auto-upgrades. RHEL family: install dnf-automatic, set apply_updates = yes and enable dnf-automatic.timer.",
+      "ansible_tag": "updates"
+    },
+    {
+      "id": "SYS-02",
+      "title": "Time synchronization is running",
+      "category": "System",
+      "severity": "medium",
+      "cis_area": "CIS: Services > Time Synchronization",
+      "status": "fail",
+      "evidence": [
+        "No chrony, systemd-timesyncd or ntpd is running"
+      ],
+      "remediation": "Enable one time daemon: 'systemctl enable --now systemd-timesyncd' or install chrony. Accurate time is needed for logs, TLS and Kerberos.",
+      "ansible_tag": "timesync"
+    },
+    {
+      "id": "LOG-01",
+      "title": "auditd is installed and running",
+      "category": "Logging",
+      "severity": "medium",
+      "cis_area": "CIS: Logging and Auditing > System Accounting with auditd",
+      "status": "fail",
+      "evidence": [
+        "auditd package is not installed"
+      ],
+      "remediation": "Debian/Ubuntu: 'apt install auditd audispd-plugins'. RHEL: 'dnf install audit'. Then 'systemctl enable --now auditd'.",
+      "ansible_tag": "auditd"
+    },
+    {
+      "id": "LOG-02",
+      "title": "Audit rules are configured",
+      "category": "Logging",
+      "severity": "medium",
+      "cis_area": "CIS: Logging and Auditing > System Accounting with auditd",
+      "status": "fail",
+      "evidence": [
+        "/etc/audit does not exist (auditd not installed)"
+      ],
+      "remediation": "Add watch rules in /etc/audit/rules.d/60-hardening.rules, for example '-w /etc/passwd -p wa -k identity' and '-w /etc/sudoers -p wa -k scope', then run 'augenrules --load'.",
+      "ansible_tag": "auditd"
+    },
+    {
+      "id": "AUTH-01",
+      "title": "Password quality policy requires at least 14 characters",
+      "category": "Accounts",
+      "severity": "medium",
+      "cis_area": "CIS: Access, Authentication and Authorization > PAM and password settings",
+      "status": "fail",
+      "evidence": [
+        "pam_pwquality.so is not in the PAM password stack",
+        "minlen not set (library default is 8)"
+      ],
+      "remediation": "Install libpam-pwquality (Debian/Ubuntu) and set 'minlen = 14' in /etc/security/pwquality.conf.d/60-hardening.conf. Make sure pam_pwquality.so is in the PAM password stack (pam-auth-update on Ubuntu, authselect on RHEL).",
+      "ansible_tag": "pwquality"
+    },
+    {
+      "id": "SVC-01",
+      "title": "Telnet server is not installed or running",
+      "category": "Services",
+      "severity": "high",
+      "cis_area": "CIS: Services > Special Purpose Services / Service Clients",
+      "status": "pass",
+      "evidence": [
+        "No telnet server package, service or process found"
+      ],
+      "remediation": "Remove it: 'apt purge telnetd inetutils-telnetd' or 'dnf remove telnet-server'. Use SSH instead; telnet sends passwords in clear text.",
+      "ansible_tag": "services"
+    },
+    {
+      "id": "SVC-02",
+      "title": "rsh/rlogin/rexec servers are not installed or running",
+      "category": "Services",
+      "severity": "high",
+      "cis_area": "CIS: Services > Special Purpose Services / Service Clients",
+      "status": "pass",
+      "evidence": [
+        "No rsh server package, service or process found"
+      ],
+      "remediation": "Remove them: 'apt purge rsh-server rsh-redone-server' or 'dnf remove rsh-server'.",
+      "ansible_tag": "services"
+    },
+    {
+      "id": "SVC-03",
+      "title": "FTP server is not installed or running",
+      "category": "Services",
+      "severity": "medium",
+      "cis_area": "CIS: Services > Special Purpose Services / Service Clients",
+      "status": "pass",
+      "evidence": [
+        "No FTP server package, service or process found"
+      ],
+      "remediation": "Remove vsftpd/proftpd/pure-ftpd unless the host is an FTP server by design. Prefer SFTP, which comes with OpenSSH.",
+      "ansible_tag": "services"
+    }
+  ]
+}

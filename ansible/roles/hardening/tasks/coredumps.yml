@@ -1,0 +1,8 @@
+---
+- name: Disable core dumps for all users
+  community.general.pam_limits:
+    domain: "*"
+    limit_type: hard
+    limit_item: core
+    value: "0"
+    dest: /etc/security/limits.d/60-hardening.conf

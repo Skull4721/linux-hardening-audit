@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "linux-hardening-audit"
+version = "1.0.0"
+description = "Audit Linux servers against CIS-style hardening checks and fix findings with Ansible."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = []
+
+[project.scripts]
+hardening-audit = "hardening_audit.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
+
+[tool.coverage.run]
+source = ["hardening_audit"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+exclude_lines = ["pragma: no cover", "if __name__ == .__main__.:"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF", "PL", "A", "BLE"]
+ignore = [
+  "PLR0913",  # checks take one argument per data source by design
+  "PLR0911",
+  "PLR0912",
+  "PLR2004",  # thresholds such as MaxAuthTries 4 are clearer inline
+  "RUF001",
+  "PLC0415",  # lazy imports are used on purpose (registry, demo)
+  "PLR0917",  # pure check helpers take one positional argument per data source
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S108", "PLR2004", "S105"]
+"src/hardening_audit/demo.py" = ["S105", "E501"]
+"src/hardening_audit/report.py" = ["E501"]  # inline HTML/CSS template
+
+[tool.ruff.lint.isort]
+known-first-party = ["hardening_audit"]
+known-local-folder = ["conftest"]

@@ -1,0 +1,4 @@
+auditd.service                 enabled         enabled
+dnf-automatic.timer            enabled         disabled
+telnet.socket                  enabled         enabled
+rsh.socket                     disabled        enabled

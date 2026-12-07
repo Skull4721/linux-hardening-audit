@@ -1,0 +1,18 @@
+---
+# Example inventory. Copy to hosts.yml (git-ignored) and edit.
+all:
+  children:
+    web:
+      hosts:
+        web-01.example.internal:
+          ansible_host: 192.0.2.10
+    build:
+      hosts:
+        build-01.example.internal:
+          ansible_host: 192.0.2.20
+          # Docker needs IP forwarding: keep it on for this host.
+          hardening_sysctl_disable_forwarding: false
+  vars:
+    ansible_user: admin
+    # Open these TCP ports in ufw (SSH is always allowed first).
+    hardening_firewall_allowed_tcp_ports: [22, 443]

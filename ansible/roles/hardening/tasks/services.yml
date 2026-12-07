@@ -1,0 +1,7 @@
+---
+- name: Remove legacy clear-text network servers
+  ansible.builtin.apt:
+    name: "{{ hardening_legacy_packages | select('in', ansible_facts.packages) | list }}"
+    state: absent
+    purge: true
+  when: hardening_legacy_packages | select('in', ansible_facts.packages) | list | length > 0

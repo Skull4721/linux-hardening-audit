@@ -1,0 +1,20 @@
+---
+- name: Build the kernel parameter list
+  ansible.builtin.set_fact:
+    hardening_sysctl_effective: >-
+      {{ ((hardening_sysctl_base | combine(hardening_sysctl_forwarding if hardening_sysctl_disable_forwarding | bool else {}))
+          if hardening_sysctl | bool else {})
+         | combine({'fs.suid_dumpable': '0'} if hardening_coredumps | bool else {})
+         | combine(hardening_sysctl_extra) }}
+
+- name: Apply kernel parameters and persist them
+  ansible.posix.sysctl:
+    name: "{{ item.key }}"
+    value: "{{ item.value }}"
+    sysctl_file: "{{ hardening_sysctl_file }}"
+    sysctl_set: true
+    state: present
+    reload: true
+  loop: "{{ hardening_sysctl_effective | dict2items }}"
+  loop_control:
+    label: "{{ item.key }} = {{ item.value }}"

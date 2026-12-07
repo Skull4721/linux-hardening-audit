@@ -1,0 +1,17 @@
+PermitRootLogin=no
+PasswordAuthentication no
+MaxAuthTries 3
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+MACs -hmac-md5,hmac-sha1-96
+KexAlgorithms curve25519-sha256
+
+Match Address 10.0.0.0/8
+    PermitRootLogin prohibit-password
+    Include match.d/*.conf
+
+Match all
+X11Forwarding yes
+
+Match User backup
+    PasswordAuthentication yes
+    MaxAuthTries 10

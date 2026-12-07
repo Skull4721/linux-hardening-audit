@@ -1,0 +1,6 @@
+# {{ ansible_managed }}
+minlen = {{ hardening_pwquality_minlen }}
+# Require at least three character classes (lower, upper, digit, other).
+minclass = 3
+# Reject passwords that contain the user name.
+usercheck = 1

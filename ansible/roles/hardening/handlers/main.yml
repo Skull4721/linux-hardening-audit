@@ -1,0 +1,18 @@
+---
+- name: Validate and reload sshd
+  ansible.builtin.command:
+    cmd: /usr/sbin/sshd -t
+  changed_when: false
+  notify: Reload sshd
+
+# try-reload-or-restart only acts on a running unit. With socket activation
+# (Ubuntu 24.04 ssh.socket) new connections start sshd with the new config.
+- name: Reload sshd
+  ansible.builtin.command:  # noqa: command-instead-of-module
+    cmd: "systemctl try-reload-or-restart {{ hardening_ssh_service }}.service"
+  changed_when: true
+
+- name: Load audit rules
+  ansible.builtin.command:
+    cmd: augenrules --load
+  changed_when: true

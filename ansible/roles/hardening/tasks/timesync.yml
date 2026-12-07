@@ -1,0 +1,20 @@
+---
+- name: Use systemd-timesyncd unless chrony or ntp is already installed
+  when: >-
+    'chrony' not in ansible_facts.packages
+    and 'ntp' not in ansible_facts.packages
+    and 'ntpsec' not in ansible_facts.packages
+  block:
+    - name: Install systemd-timesyncd
+      ansible.builtin.apt:
+        name: systemd-timesyncd
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Enable and start systemd-timesyncd
+      ansible.builtin.systemd_service:
+        name: systemd-timesyncd
+        enabled: true
+        state: started
+      when: not ansible_check_mode or 'systemd-timesyncd' in ansible_facts.packages

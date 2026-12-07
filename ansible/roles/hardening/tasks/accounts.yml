@@ -1,0 +1,38 @@
+---
+- name: Lock new accounts after password inactivity (useradd default)
+  ansible.builtin.lineinfile:
+    path: /etc/default/useradd
+    regexp: '^#?\s*INACTIVE='
+    line: "INACTIVE={{ hardening_inactive_days }}"
+    owner: root
+    group: root
+    mode: "0644"
+    create: true
+
+- name: Read the shadow database
+  ansible.builtin.getent:
+    database: shadow
+  when: hardening_inactive_apply_to_existing | bool or hardening_lock_empty_password_accounts | bool
+
+- name: Lock accounts that have an empty password
+  ansible.builtin.user:
+    name: "{{ item.key }}"
+    password_lock: true
+  loop: "{{ ansible_facts['getent_shadow'] | default({}) | dict2items | selectattr('value.0', 'equalto', '') | list }}"
+  loop_control:
+    label: "{{ item.key }}"
+  when: hardening_lock_empty_password_accounts | bool
+
+- name: Set the inactivity lock on existing accounts with a password
+  ansible.builtin.command:
+    cmd: "chage --inactive {{ hardening_inactive_days }} {{ item.key }}"
+  loop: >-
+    {{ ansible_facts['getent_shadow'] | default({}) | dict2items
+       | rejectattr('value.0', 'match', '^[!*]')
+       | rejectattr('value.0', 'equalto', '')
+       | rejectattr('value.5', 'equalto', hardening_inactive_days | string)
+       | list }}
+  loop_control:
+    label: "{{ item.key }}"
+  changed_when: true
+  when: hardening_inactive_apply_to_existing | bool

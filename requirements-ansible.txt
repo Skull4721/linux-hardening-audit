@@ -1,0 +1,2 @@
+ansible-core>=2.16,<2.23
+ansible-lint>=24.0,<27

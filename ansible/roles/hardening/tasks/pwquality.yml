@@ -1,0 +1,25 @@
+---
+# On Debian/Ubuntu, installing libpam-pwquality adds pam_pwquality.so to
+# /etc/pam.d/common-password through pam-auth-update.
+- name: Install libpam-pwquality
+  ansible.builtin.apt:
+    name: libpam-pwquality
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Ensure the pwquality drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/security/pwquality.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+
+- name: Set the password quality policy
+  ansible.builtin.template:
+    src: pwquality.conf.j2
+    dest: /etc/security/pwquality.conf.d/60-hardening.conf
+    owner: root
+    group: root
+    mode: "0644"

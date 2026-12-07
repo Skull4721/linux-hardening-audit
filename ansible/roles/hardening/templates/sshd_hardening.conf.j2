@@ -1,0 +1,18 @@
+# {{ ansible_managed }}
+# Loaded through "Include /etc/ssh/sshd_config.d/*.conf" at the top of sshd_config.
+# sshd uses the first value it reads for each keyword, so these settings win over
+# later lines. Match blocks in sshd_config can still override them per user/host.
+PermitRootLogin {{ hardening_ssh_permit_root_login }}
+PasswordAuthentication {{ 'yes' if hardening_ssh_password_authentication | bool else 'no' }}
+PermitEmptyPasswords {{ 'yes' if hardening_ssh_permit_empty_passwords | bool else 'no' }}
+MaxAuthTries {{ hardening_ssh_max_auth_tries }}
+X11Forwarding {{ 'yes' if hardening_ssh_x11_forwarding | bool else 'no' }}
+{% if hardening_ssh_ciphers %}
+Ciphers {{ hardening_ssh_ciphers }}
+{% endif %}
+{% if hardening_ssh_macs %}
+MACs {{ hardening_ssh_macs }}
+{% endif %}
+{% if hardening_ssh_kex %}
+KexAlgorithms {{ hardening_ssh_kex }}
+{% endif %}

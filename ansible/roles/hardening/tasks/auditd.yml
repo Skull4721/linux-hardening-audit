@@ -1,0 +1,23 @@
+---
+- name: Install auditd
+  ansible.builtin.apt:
+    name: [auditd, audispd-plugins]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Install audit rules
+  ansible.builtin.template:
+    src: audit.rules.j2
+    dest: "{{ hardening_audit_rules_file }}"
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Load audit rules
+
+- name: Enable and start auditd
+  ansible.builtin.systemd_service:
+    name: auditd
+    enabled: true
+    state: started
+  when: not ansible_check_mode or 'auditd' in ansible_facts.packages

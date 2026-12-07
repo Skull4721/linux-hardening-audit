@@ -1,0 +1,103 @@
+---
+- name: Check that the operating system is supported
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Debian' or hardening_allow_unsupported_os | bool
+    fail_msg: >-
+      This role is written and tested for Debian/Ubuntu. Set
+      hardening_allow_unsupported_os=true to try it elsewhere.
+    quiet: true
+  tags: [always]
+
+- name: Gather installed packages
+  ansible.builtin.package_facts:
+    manager: auto
+  tags: [always]
+
+- name: SSH server
+  ansible.builtin.include_tasks:
+    file: ssh.yml
+    apply:
+      tags: [ssh]
+  when: hardening_ssh | bool
+  tags: [ssh]
+
+- name: File permissions
+  ansible.builtin.include_tasks:
+    file: permissions.yml
+    apply:
+      tags: [permissions]
+  when: hardening_permissions | bool
+  tags: [permissions]
+
+- name: Accounts
+  ansible.builtin.include_tasks:
+    file: accounts.yml
+    apply:
+      tags: [accounts]
+  when: hardening_accounts | bool
+  tags: [accounts]
+
+- name: Kernel parameters
+  ansible.builtin.include_tasks:
+    file: sysctl.yml
+    apply:
+      tags: [sysctl, coredumps]
+  when: hardening_sysctl | bool or hardening_coredumps | bool
+  tags: [sysctl, coredumps]
+
+- name: Core dumps
+  ansible.builtin.include_tasks:
+    file: coredumps.yml
+    apply:
+      tags: [coredumps]
+  when: hardening_coredumps | bool
+  tags: [coredumps]
+
+- name: Automatic security updates
+  ansible.builtin.include_tasks:
+    file: updates.yml
+    apply:
+      tags: [updates]
+  when: hardening_auto_updates | bool
+  tags: [updates]
+
+- name: Firewall
+  ansible.builtin.include_tasks:
+    file: firewall.yml
+    apply:
+      tags: [firewall]
+  when: hardening_firewall | bool
+  tags: [firewall]
+
+- name: Time synchronization
+  ansible.builtin.include_tasks:
+    file: timesync.yml
+    apply:
+      tags: [timesync]
+  when: hardening_timesync | bool
+  tags: [timesync]
+
+- name: Audit daemon
+  ansible.builtin.include_tasks:
+    file: auditd.yml
+    apply:
+      tags: [auditd]
+  when: hardening_auditd | bool
+  tags: [auditd]
+
+- name: Password quality
+  ansible.builtin.include_tasks:
+    file: pwquality.yml
+    apply:
+      tags: [pwquality]
+  when: hardening_pwquality | bool
+  tags: [pwquality]
+
+- name: Legacy network services
+  ansible.builtin.include_tasks:
+    file: services.yml
+    apply:
+      tags: [services]
+  when: hardening_remove_legacy_services | bool
+  tags: [services]

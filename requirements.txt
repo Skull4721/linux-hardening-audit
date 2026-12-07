@@ -1,0 +1,2 @@
+# The audit tool uses only the Python standard library (3.11+), so it can run on
+# a server without installing anything. This file is intentionally empty.

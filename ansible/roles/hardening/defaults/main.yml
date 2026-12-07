@@ -1,0 +1,97 @@
+---
+# Every control can be switched off per host or group. Tags in brackets match the
+# "ansible_tag" shown next to each failed finding in the audit report.
+
+# Refuse to run on anything but Debian/Ubuntu unless you set this to true.
+hardening_allow_unsupported_os: false
+
+# --- SSH [ssh] --------------------------------------------------------------
+hardening_ssh: true
+hardening_ssh_permit_root_login: "no"
+hardening_ssh_password_authentication: false
+hardening_ssh_permit_empty_passwords: false
+hardening_ssh_max_auth_tries: 4
+hardening_ssh_x11_forwarding: false
+hardening_ssh_ciphers: "chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+hardening_ssh_macs: "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
+hardening_ssh_kex: "curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256"
+# Before disabling password logins on a remote host, require that at least one
+# authorized_keys file exists, so the play cannot lock everybody out.
+hardening_ssh_lockout_guard: true
+hardening_ssh_dropin: /etc/ssh/sshd_config.d/00-hardening.conf
+hardening_ssh_service: "{{ 'ssh' if ansible_facts['os_family'] == 'Debian' else 'sshd' }}"
+
+# --- File permissions [permissions] -----------------------------------------
+hardening_permissions: true
+
+# --- Accounts [accounts] ------------------------------------------------------
+hardening_accounts: true
+hardening_inactive_days: 30
+# Also run "chage --inactive" on existing accounts that have a password.
+# Off by default: it changes live user accounts.
+hardening_inactive_apply_to_existing: false
+# Lock accounts that have an empty password field.
+hardening_lock_empty_password_accounts: true
+
+# --- Kernel parameters [sysctl] ----------------------------------------------
+hardening_sysctl: true
+# Docker, Kubernetes, VPN gateways and routers need forwarding: set to false there.
+hardening_sysctl_disable_forwarding: true
+hardening_sysctl_file: /etc/sysctl.d/60-hardening.conf
+hardening_sysctl_base:
+  net.ipv4.conf.all.accept_redirects: "0"
+  net.ipv4.conf.default.accept_redirects: "0"
+  net.ipv6.conf.all.accept_redirects: "0"
+  net.ipv6.conf.default.accept_redirects: "0"
+  net.ipv4.conf.all.secure_redirects: "0"
+  net.ipv4.conf.default.secure_redirects: "0"
+  net.ipv4.conf.all.send_redirects: "0"
+  net.ipv4.conf.default.send_redirects: "0"
+  net.ipv4.conf.all.accept_source_route: "0"
+  net.ipv4.conf.default.accept_source_route: "0"
+  net.ipv6.conf.all.accept_source_route: "0"
+  net.ipv6.conf.default.accept_source_route: "0"
+  net.ipv4.tcp_syncookies: "1"
+  net.ipv4.conf.all.rp_filter: "1"
+  net.ipv4.conf.default.rp_filter: "1"
+  kernel.randomize_va_space: "2"
+hardening_sysctl_forwarding:
+  net.ipv4.ip_forward: "0"
+  net.ipv6.conf.all.forwarding: "0"
+# Extra settings merged on top (site-specific).
+hardening_sysctl_extra: {}
+
+# --- Core dumps [coredumps] ----------------------------------------------------
+hardening_coredumps: true
+
+# --- Automatic security updates [updates] --------------------------------------
+hardening_auto_updates: true
+
+# --- Firewall [firewall] -------------------------------------------------------
+hardening_firewall: true
+# SSH (22/tcp) is always allowed before the firewall is enabled.
+hardening_firewall_ssh_port: 22
+hardening_firewall_allowed_tcp_ports: []
+
+# --- Time sync [timesync] ------------------------------------------------------
+hardening_timesync: true
+
+# --- auditd [auditd] -----------------------------------------------------------
+hardening_auditd: true
+hardening_audit_rules_file: /etc/audit/rules.d/60-hardening.rules
+
+# --- Password quality [pwquality] ----------------------------------------------
+hardening_pwquality: true
+hardening_pwquality_minlen: 14
+
+# --- Legacy services [services] ------------------------------------------------
+hardening_remove_legacy_services: true
+hardening_legacy_packages:
+  - telnetd
+  - inetutils-telnetd
+  - telnetd-ssl
+  - rsh-server
+  - rsh-redone-server
+  - vsftpd
+  - proftpd-basic
+  - pure-ftpd

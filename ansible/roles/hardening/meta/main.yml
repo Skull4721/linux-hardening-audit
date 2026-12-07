@@ -1,0 +1,15 @@
+---
+galaxy_info:
+  role_name: hardening
+  namespace: skull4721
+  author: Skull4721
+  description: Fixes the findings reported by linux-hardening-audit (CIS-style controls).
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: [jammy, noble]
+    - name: Debian
+      versions: [bookworm]
+  galaxy_tags: [security, hardening, cis, ssh, sysctl, auditd]
+dependencies: []
