@@ -9,13 +9,9 @@ severity-weighted score with evidence and a fix for every finding, and the
 
 ![HTML report for the sandbox container](docs/sandbox-report.png)
 
-## The problem
+## Audit scope
 
-A new VPS or a server that has been running for years tends to drift: password
-SSH logins left on by cloud-init, a `NOPASSWD` sudo rule someone added "for now",
-no firewall, no automatic security updates, no audit trail. Full CIS tooling is
-heavy and often needs an agent or a paid licence. Admins of small fleets need
-something that:
+Linux hosts can accumulate configuration changes over time. The audit and remediation tooling is designed to:
 
 1. runs on a plain server with nothing to install (Python standard library only),
 2. works without root and says clearly which checks needed root,
@@ -61,7 +57,7 @@ Severities map to score weights: critical 10, high 5, medium 3, low 1. The score
 is points passed divided by points assessed. Each check names its CIS Benchmark
 *area* (for example "Network Configuration > Network Parameters") rather than a
 control number, because control numbers differ between benchmark versions and
-distributions and I did not want to cite numbers I could not verify.
+distributions.
 
 ## Architecture
 
@@ -194,10 +190,9 @@ What the role deliberately does not change: `NOPASSWD` sudo rules (automation
 often depends on them), extra UID 0 accounts and world-writable files (these need
 a person to investigate), and `Match` blocks in sshd_config.
 
-## Real result: this sandbox container
+## Example audit: Ubuntu test container
 
-I ran the audit as root inside the Ubuntu 24.04 container this project was built
-in. Result: **61.8 / 100 (grade D)**, 13 passed, 13 failed, 8 not applicable
+The recorded audit was run as root in an Ubuntu 24.04 test container. Result: **61.8 / 100 (grade D)**, 13 passed, 13 failed, 8 not applicable
 (no OpenSSH server installed), 0 errors. The full report is in
 [`docs/sandbox-report.html`](docs/sandbox-report.html) and
 [`docs/sandbox-report.json`](docs/sandbox-report.json); the screenshot at the
@@ -256,7 +251,7 @@ scans the machine running the tests and requires zero errors.
   sshd behaviour.
 - **Runtime sysctl values, not config files.** The checks read `/proc/sys`,
   which is what the kernel actually does. A setting that is in
-  `/etc/sysctl.d` but not applied yet still fails, which is the honest answer.
+  `/etc/sysctl.d` but not applied yet still fails, because the setting is not active.
 - **Drop-in file for sshd.** The role writes `sshd_config.d/00-hardening.conf`
   instead of editing the distribution's sshd_config line by line. It survives
   package upgrades and is easy to remove.
@@ -281,7 +276,7 @@ scans the machine running the tests and requires zero errors.
 - This is a practical subset of CIS-style controls, not a CIS certification
   tool, and the score is this tool's own weighting.
 
-## Ideas for later
+## Roadmap
 
 - RHEL-family tasks in the role (firewalld, dnf-automatic, authselect).
 - More controls: mount options for /tmp, AppArmor/SELinux state, cron
