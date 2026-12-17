@@ -208,7 +208,7 @@ banner when it detects one (here PID 1 is not an init system):
   network namespace the container runtime set up.
 - **No unattended-upgrades**: container images are usually rebuilt instead of
   patched in place.
-- **`NOPASSWD` sudo** for the sandbox user is real and correctly reported.
+- **`NOPASSWD` sudo** was detected for a test account (username redacted in the published sample report).
 
 The demo profiles show the other end. `hardening-audit demo --profile weak`
 scores 20 (grade F, 28 of 34 checks failing) and `--profile hardened` scores 100:
