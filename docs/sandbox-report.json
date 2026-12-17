@@ -67,7 +67,7 @@
       "cis_area": "CIS: Access, Authentication and Authorization > sudo",
       "status": "fail",
       "evidence": [
-        "/etc/sudoers:58: claude ALL=(ALL) NOPASSWD: ALL"
+        "/etc/sudoers:58: [redacted account] ALL=(ALL) NOPASSWD: ALL"
       ],
       "remediation": "Remove NOPASSWD tags and '!authenticate' defaults with 'visudo' / 'visudo -f /etc/sudoers.d/<file>'. If automation needs passwordless sudo, limit it to specific commands and document the exception.",
       "ansible_tag": null
